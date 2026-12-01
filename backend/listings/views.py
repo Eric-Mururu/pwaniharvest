@@ -1,9 +1,11 @@
 from django_filters.rest_framework import DjangoFilterBackend
+from django.db.models import ProtectedError
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+
 
 from .filters import ListingFilter
 from .models import Listing
@@ -39,3 +41,11 @@ class ListingViewSet(viewsets.ModelViewSet):
         listings = Listing.objects.filter(producer=request.user)  
         serializer = self.get_serializer(listings, many=True)  
         return Response(serializer.data)  
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response(
+                {"detail": "This listing has orders, so it cannot be deleted. Mark it unavailable instead."},
+                status=400,
+            )
