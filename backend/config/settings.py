@@ -29,7 +29,7 @@ SECRET_KEY = 'django-insecure-vqm-qsj7_+gyur23j8og!@ef8fybcs3k*z3z1g))7n116@9&9*
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["127.0.0.1", "localhost", ".ngrok-free.app", ".ngrok-free.dev", ".ngrok.app"]
 
 
 # Application definition

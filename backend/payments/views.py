@@ -3,12 +3,13 @@ from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.db import transaction
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 
 from orders.models import Order
 from orders.permissions import IsBuyer
 from .models import Payment
 from .mpesa import stk_push
+from django.shortcuts import get_object_or_404
 
 
 class InitiatePaymentSerializer(serializers.Serializer):
@@ -99,3 +100,30 @@ class MpesaCallbackView(APIView):
             payment.save()
 
         return Response(reply)
+
+class PaymentStatusView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, order_id):
+        user = request.user
+        if user.role == "admin":
+            orders = Order.objects.all()
+        elif user.role == "producer":
+            orders = Order.objects.filter(listing__producer=user)
+        else:
+            orders = Order.objects.filter(buyer=user)
+
+        order = get_object_or_404(orders, pk=order_id)
+        payment = Payment.objects.filter(order=order).first()
+
+        if payment is None:
+            return Response({"order_id": order.id, "payment_status": "not_started"})
+
+        return Response(
+            {
+                "order_id": order.id,
+                "payment_status": payment.status,
+                "amount": payment.amount,
+                "mpesa_receipt": payment.mpesa_receipt,
+            }
+        )
