@@ -16,9 +16,9 @@ class OrderSerializer(serializers.ModelSerializer):
         fields = [
             "id", "listing", "listing_name", "producer_name", "buyer", "buyer_name",
             "pickup_location", "quantity_kg", "unit_price", "total_amount",
-            "status", "created_at",
+            "status", "created_at","delivered_at",
         ]
-        read_only_fields = ["buyer", "unit_price", "total_amount", "status", "created_at"]
+        read_only_fields = ["buyer", "unit_price", "total_amount", "status", "created_at", "delivered_at"]
 
     def validate(self, data):
         listing = data["listing"]

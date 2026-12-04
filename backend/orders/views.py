@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.utils import timezone
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -6,6 +7,7 @@ from rest_framework.response import Response
 
 from accounts.models import User
 from listings.permissions import IsApprovedProducer
+from payments.models import Payment
 
 from .models import Order
 from .permissions import IsBuyer
@@ -30,9 +32,9 @@ class OrderViewSet(
         return orders.filter(buyer=user)
 
     def get_permissions(self):
-        if self.action in ("create", "cancel"):
+        if self.action in ("create", "cancel", "confirm_receipt"):  # NEW: confirm_receipt added
             return [IsBuyer()]
-        if self.action in ("accept", "reject"):
+        if self.action in ("accept", "reject", "deliver"):
             return [IsApprovedProducer()]
         return [IsAuthenticated()]
 
@@ -54,6 +56,54 @@ class OrderViewSet(
             listing.save()
             order.status = Order.Status.CONFIRMED
             order.save()
+        return Response(self.get_serializer(order).data)
+
+    @action(detail=True, methods=["post"])
+    def deliver(self, request, pk=None):
+        order = self.get_object()
+
+        if order.status != Order.Status.CONFIRMED:
+            return Response(
+                {"detail": "Only a confirmed order can be marked delivered."},
+                status=400,
+            )
+
+        payment = getattr(order, "payment", None)
+        if payment is None or payment.status != Payment.Status.HELD:
+            return Response(
+                {"detail": "The buyer's payment must be held before delivery."},
+                status=400,
+            )
+
+        order.status = Order.Status.DELIVERED
+        order.delivered_at = timezone.now()
+        order.save()
+        return Response(self.get_serializer(order).data)
+
+    # NEW: the buyer's "I received my order" button (checks only for now)
+    @action(detail=True, methods=["post"])
+    def confirm_receipt(self, request, pk=None):
+        order = self.get_object()
+
+        if order.status != Order.Status.DELIVERED:
+            return Response(
+                {"detail": "Only a delivered order can be confirmed."},
+                status=400,
+            )
+
+        payment = getattr(order, "payment", None)
+        if payment is None or payment.status != Payment.Status.HELD:
+            return Response(
+                {"detail": "There is no held payment for this order."},
+                status=400,
+            )
+
+        with transaction.atomic():
+            order.status = Order.Status.FULFILLED
+            order.save()
+            payment.status = Payment.Status.RELEASED
+            payment.save()
+
         return Response(self.get_serializer(order).data)
 
     def cancel_if_pending(self):
