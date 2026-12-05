@@ -5,6 +5,8 @@ from .admin_views import (
     DashboardStatsView,
     PendingProducersView,
     ReactivateUserView,
+    ResolveDisputeView,
+    SellerReportListView,
     SuspendUserView,
 )
 
@@ -14,4 +16,6 @@ urlpatterns = [
     path("users/<int:pk>/suspend/", SuspendUserView.as_view(), name="suspend-user"),
     path("users/<int:pk>/reactivate/", ReactivateUserView.as_view(), name="reactivate-user"),
     path("stats/", DashboardStatsView.as_view(), name="admin-stats"),
+    path("disputes/<int:pk>/resolve/", ResolveDisputeView.as_view(), name="resolve-dispute"),
+    path("reports/", SellerReportListView.as_view(), name="seller-reports"),
 ]

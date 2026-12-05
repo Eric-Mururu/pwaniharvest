@@ -8,8 +8,9 @@ from .permissions import IsAdminRole
 
 from django.db.models import Sum
 
-from orders.models import Order
+from orders.models import Dispute, Order, SellerReport
 from payments.models import Payment
+from django.db import transaction
 
 class AdminUserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -99,3 +100,67 @@ class DashboardStatsView(APIView):
             "amount_released": released.aggregate(total=Sum("amount"))["total"] or 0,
         }
         return Response(data)
+
+
+
+class ResolveDisputeView(APIView):
+    permission_classes = [IsAdminRole]
+
+    def post(self, request, pk):
+        dispute = get_object_or_404(Dispute, pk=pk)
+        if dispute.status != Dispute.Status.OPEN:
+            return Response(
+                {"detail": "This dispute is already resolved."}, status=400
+            )
+
+        outcome = request.data.get("outcome")
+        if outcome not in ("release", "refund"):
+            return Response(
+                {"detail": "Outcome must be 'release' or 'refund'."}, status=400
+            )
+
+        order = dispute.order
+        payment = order.payment
+        if payment.status != Payment.Status.HELD:
+            return Response(
+                {"detail": "Only a held payment can be settled."}, status=400
+            )
+
+        with transaction.atomic():
+            if outcome == "release":
+                order.status = Order.Status.FULFILLED
+                payment.status = Payment.Status.RELEASED
+            else:
+                order.status = Order.Status.CANCELLED
+                payment.status = Payment.Status.REFUNDED
+            order.save()
+            payment.save()
+            dispute.status = Dispute.Status.RESOLVED
+            dispute.save()
+
+        return Response(
+            {
+                "dispute": dispute.id,
+                "outcome": outcome,
+                "order_status": order.status,
+                "payment_status": payment.status,
+            }
+        )
+
+
+class SellerReportSerializer(serializers.ModelSerializer):
+    reporter_name = serializers.CharField(source="reporter.username", read_only=True)
+    seller_name = serializers.CharField(source="seller.username", read_only=True)
+
+    class Meta:
+        model = SellerReport
+        fields = ["id", "reporter_name", "seller_name", "reason", "reviewed", "created_at"]
+        read_only_fields = fields
+
+
+class SellerReportListView(generics.ListAPIView):
+    permission_classes = [IsAdminRole]
+    serializer_class = SellerReportSerializer
+    queryset = SellerReport.objects.select_related("reporter", "seller").order_by(
+        "reviewed", "-created_at"
+    )

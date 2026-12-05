@@ -7,6 +7,7 @@ class Payment(models.Model):
         HELD = "held", "Held"
         FAILED = "failed", "Failed"
         RELEASED = "released", "Released"
+        REFUNDED = "refunded", "Refunded"
 
     order = models.OneToOneField(
         "orders.Order",

@@ -9,9 +9,12 @@ from accounts.models import User
 from listings.permissions import IsApprovedProducer
 from payments.models import Payment
 
-from .models import Order
+from .models import Dispute, Order, SellerReport
 from .permissions import IsBuyer
 from .serializers import OrderSerializer
+
+from django.shortcuts import get_object_or_404
+from rest_framework.views import APIView
 
 
 class OrderViewSet(
@@ -32,7 +35,7 @@ class OrderViewSet(
         return orders.filter(buyer=user)
 
     def get_permissions(self):
-        if self.action in ("create", "cancel", "confirm_receipt"):  # NEW: confirm_receipt added
+        if self.action in ("create", "cancel", "confirm_receipt", "dispute"):  # NEW: confirm_receipt added
             return [IsBuyer()]
         if self.action in ("accept", "reject", "deliver"):
             return [IsApprovedProducer()]
@@ -121,3 +124,53 @@ class OrderViewSet(
     @action(detail=True, methods=["post"])
     def cancel(self, request, pk=None):
         return self.cancel_if_pending()
+
+    @action(detail=True, methods=["post"])
+    def dispute(self, request, pk=None):
+        order = self.get_object()
+
+        if order.status != Order.Status.DELIVERED:
+            return Response(
+                {"detail": "You can only dispute an order that has been delivered."},
+                status=400,
+            )
+        if order.disputes.filter(status=Dispute.Status.OPEN).exists():
+            return Response(
+                {"detail": "This order already has an open dispute."}, status=400
+            )
+
+        reason = request.data.get("reason", "").strip()
+        if not reason:
+            return Response({"detail": "Please explain the problem."}, status=400)
+
+        dispute = Dispute.objects.create(
+            order=order, raised_by=request.user, reason=reason
+        )
+        return Response(
+            {"id": dispute.id, "status": dispute.status, "reason": dispute.reason},
+            status=201,
+        )
+
+
+
+class ReportSellerView(APIView):
+    permission_classes = [IsBuyer]
+
+    def post(self, request):
+        seller_id = request.data.get("seller")
+        if not str(seller_id).isdigit():
+            return Response({"detail": "Send the seller's id."}, status=400)
+
+        seller = get_object_or_404(User, pk=seller_id, role=User.Role.PRODUCER)
+
+        reason = request.data.get("reason", "").strip()
+        if not reason:
+            return Response({"detail": "Please explain the problem."}, status=400)
+
+        report = SellerReport.objects.create(
+            reporter=request.user, seller=seller, reason=reason
+        )
+        return Response(
+            {"id": report.id, "seller": seller.username, "reason": report.reason},
+            status=201,
+        )
