@@ -49,6 +49,9 @@ function Header() {
         {user?.role === 'producer' && (
           <NavLink to="/my-listings" onClick={closeMenu}>My listings</NavLink>
         )}
+        {user?.role === 'admin' && (
+        <NavLink to="/admin" onClick={closeMenu}>Admin</NavLink>
+      )}
       </nav>
       </div>
     </header>

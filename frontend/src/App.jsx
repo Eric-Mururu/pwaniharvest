@@ -10,6 +10,7 @@ import Orders from './pages/Orders'
 import Pay from './pages/Pay'
 import MyListings from './pages/MyListings'
 import AddListing from './pages/AddListing'
+import AdminDashboard from './pages/AdminDashboard'
 
 
 function App() {
@@ -26,6 +27,7 @@ function App() {
         <Route path="/pay/:orderId" element={<Pay />} />
         <Route path="/my-listings" element={<MyListings />} />
         <Route path="/my-listings/new" element={<AddListing />} />
+        <Route path="/admin" element={<AdminDashboard />} />
       </Routes>
       <Footer />
     </>
