@@ -22,6 +22,7 @@ class Listing(models.Model):
     price_per_kg = models.DecimalField(max_digits=10, decimal_places=2)
     sub_county = models.CharField(max_length=50)
     pickup_location = models.CharField(max_length=100)
+    photo = models.ImageField(upload_to="listings/", blank=True)
     is_available = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
