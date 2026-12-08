@@ -8,6 +8,13 @@ const FIELD_LABELS = {
   phone_number: 'Phone number',
   id_number: 'ID number',
   location: 'Location',
+  product_name: 'Product name',
+  category: 'Category',
+  quantity_kg: 'Quantity',
+  price_per_kg: 'Price',
+  sub_county: 'Sub-county',
+  pickup_location: 'Pickup location',
+  photo: 'Photo',
 }
 
 function readError(data) {
@@ -22,7 +29,11 @@ function readError(data) {
 }
 
 export async function api(path, { method = 'GET', body, token } = {}) {
-  const headers = { 'Content-Type': 'application/json' }
+  const isForm = body instanceof FormData
+  const headers = {}
+  if (!isForm) {
+    headers['Content-Type'] = 'application/json'
+  }
   if (token) {
     headers.Authorization = `Token ${token}`
   }
@@ -30,7 +41,7 @@ export async function api(path, { method = 'GET', body, token } = {}) {
   const response = await fetch(`${API_URL}${path}`, {
     method,
     headers,
-    body: body ? JSON.stringify(body) : undefined,
+    body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
   })
 
   const data = await response.json().catch(() => null)

@@ -8,6 +8,8 @@ import Listings from './pages/Listings'
 import ListingDetail from './pages/ListingDetail'
 import Orders from './pages/Orders'
 import Pay from './pages/Pay'
+import MyListings from './pages/MyListings'
+import AddListing from './pages/AddListing'
 
 
 function App() {
@@ -22,6 +24,8 @@ function App() {
         <Route path="/listings/:id" element={<ListingDetail />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/pay/:orderId" element={<Pay />} />
+        <Route path="/my-listings" element={<MyListings />} />
+        <Route path="/my-listings/new" element={<AddListing />} />
       </Routes>
       <Footer />
     </>

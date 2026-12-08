@@ -42,11 +42,14 @@ function Header() {
         </button>
 
         <nav className={open ? 'nav nav-open' : 'nav'}>
-          <NavLink to="/" end onClick={closeMenu}>Home</NavLink>
-          <NavLink to="/listings" onClick={closeMenu}>Listings</NavLink>
-          <NavLink to="/how-it-works" onClick={closeMenu}>How it works</NavLink>
-          {user && <NavLink to="/orders" onClick={closeMenu}>Orders</NavLink>}
-        </nav>
+        <NavLink to="/" end onClick={closeMenu}>Home</NavLink>
+        <NavLink to="/listings" onClick={closeMenu}>Listings</NavLink>
+        <NavLink to="/how-it-works" onClick={closeMenu}>How it works</NavLink>
+        {user && <NavLink to="/orders" onClick={closeMenu}>Orders</NavLink>}
+        {user?.role === 'producer' && (
+          <NavLink to="/my-listings" onClick={closeMenu}>My listings</NavLink>
+        )}
+      </nav>
       </div>
     </header>
   )

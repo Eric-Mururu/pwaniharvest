@@ -14,7 +14,8 @@
 }
 
 .login-card input,
-.login-card select {
+.login-card select,
+.login-card textarea {
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
@@ -25,7 +26,9 @@
   background: #fff;
 }
 
-.login-card input:focus {
+.login-card input:focus,
+.login-card select:focus,
+.login-card textarea:focus {
   outline: 2px solid var(--green);
   border-color: var(--green);
 }
