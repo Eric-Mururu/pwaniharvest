@@ -21,10 +21,13 @@ class ListingViewSet(viewsets.ModelViewSet):
     ordering_fields = ["price_per_kg", "quantity_kg", "created_at"]  
 
     def get_queryset(self):
-        return Listing.objects.filter(
+        queryset = Listing.objects.filter(
             producer__is_approved=True,
             producer__is_active=True,
         )
+        if self.action == "list":
+            queryset = queryset.filter(is_available=True)
+        return queryset
 
     def get_permissions(self):
         if self.action in ("list", "retrieve"):
