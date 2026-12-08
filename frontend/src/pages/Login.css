@@ -89,3 +89,11 @@
 .form-switch a:hover {
   text-decoration: underline;
 }
+
+.form-success {
+  margin: 0;
+  padding: 10px 12px;
+  background: #eef7e3;
+  color: var(--green-dark);
+  border-radius: 6px;
+}

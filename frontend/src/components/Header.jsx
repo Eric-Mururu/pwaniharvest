@@ -45,6 +45,7 @@ function Header() {
           <NavLink to="/" end onClick={closeMenu}>Home</NavLink>
           <NavLink to="/listings" onClick={closeMenu}>Listings</NavLink>
           <NavLink to="/how-it-works" onClick={closeMenu}>How it works</NavLink>
+          {user && <NavLink to="/orders" onClick={closeMenu}>Orders</NavLink>}
         </nav>
       </div>
     </header>

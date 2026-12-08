@@ -1,8 +1,9 @@
+import { Link } from 'react-router-dom'
 import './ListingCard.css'
 
 function ListingCard({ item }) {
   return (
-    <article className="card">
+    <Link to={`/listings/${item.id}`} className="card">
       {item.photo ? (
         <img className="card-photo" src={item.photo} alt={item.product_name} />
       ) : (
@@ -17,7 +18,7 @@ function ListingCard({ item }) {
         </p>
         <p className="card-seller">By {item.producer_name}</p>
       </div>
-    </article>
+    </Link>
   )
 }
 
