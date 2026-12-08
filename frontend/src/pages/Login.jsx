@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { api } from '../api'
-import './Login.css'
 import { useAuth } from '../AuthContext'
+import './Login.css'
 
 function Login() {
   const [username, setUsername] = useState('')
@@ -57,6 +57,9 @@ function Login() {
         <button type="submit" className="btn" disabled={loading}>
           {loading ? 'Logging in...' : 'Login'}
         </button>
+        <p className="form-switch">
+        New here? <Link to="/register">Create an account</Link>
+        </p>
       </form>
     </main>
   )
