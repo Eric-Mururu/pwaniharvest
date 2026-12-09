@@ -11,6 +11,9 @@ function Orders() {
   const [reload, setReload] = useState(0)
   const [busyId, setBusyId] = useState(null)
   const [actionError, setActionError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [disputeId, setDisputeId] = useState(null)
+  const [reason, setReason] = useState('')
 
   useEffect(() => {
     if (!token) return
@@ -22,6 +25,7 @@ function Orders() {
 
   async function act(orderId, action) {
     setActionError('')
+    setNotice('')
     setBusyId(orderId)
     try {
       await api(`/orders/${orderId}/${action}/`, { method: 'POST', token })
@@ -30,6 +34,25 @@ function Orders() {
       setActionError(err.message)
     } finally {
       setBusyId(null)
+    }
+  }
+
+  async function sendDispute(orderId) {
+    setActionError('')
+    setNotice('')
+    try {
+      await api(`/orders/${orderId}/dispute/`, {
+        method: 'POST',
+        token,
+        body: { reason },
+      })
+      setNotice(
+        'Your problem was sent to the admin. Your money stays held until they decide.'
+      )
+      setDisputeId(null)
+      setReason('')
+    } catch (err) {
+      setActionError(err.message)
     }
   }
 
@@ -45,6 +68,7 @@ function Orders() {
       <h1>{isProducer ? 'Orders for my produce' : 'My orders'}</h1>
 
       {actionError && <p className="form-error">{actionError}</p>}
+      {notice && <p className="form-success">{notice}</p>}
       {orders.length === 0 && <p>No orders yet.</p>}
 
       {orders.map((order) => (
@@ -100,13 +124,36 @@ function Orders() {
           )}
 
           {isBuyer && order.status === 'delivered' && (
-            <button
-              className="btn"
-              disabled={busyId === order.id}
-              onClick={() => act(order.id, 'confirm_receipt')}
-            >
-              I received it
-            </button>
+            <>
+              <button
+                className="btn"
+                disabled={busyId === order.id}
+                onClick={() => act(order.id, 'confirm_receipt')}
+              >
+                I received it
+              </button>
+              <button
+                className="btn"
+                onClick={() => setDisputeId(disputeId === order.id ? null : order.id)}
+              >
+                Report a problem
+              </button>
+            </>
+          )}
+
+          {isBuyer && order.status === 'delivered' && disputeId === order.id && (
+            <div>
+              <label htmlFor={`reason-${order.id}`}>What went wrong?</label>
+              <textarea
+                id={`reason-${order.id}`}
+                rows="3"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+              <button className="btn" onClick={() => sendDispute(order.id)}>
+                Send to admin
+              </button>
+            </div>
           )}
         </div>
       ))}

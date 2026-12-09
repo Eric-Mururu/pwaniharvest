@@ -18,6 +18,7 @@ function AdminDashboard() {
   const { token, user } = useAuth()
   const [stats, setStats] = useState(null)
   const [pending, setPending] = useState([])
+  const [disputes, setDisputes] = useState([])
   const [error, setError] = useState('')
   const [actionError, setActionError] = useState('')
   const [reload, setReload] = useState(0)
@@ -27,10 +28,12 @@ function AdminDashboard() {
     Promise.all([
       api('/admin/stats/', { token }),
       api('/admin/producers/pending/', { token }),
+      api('/admin/disputes/', { token }),
     ])
-      .then(([statsData, pendingData]) => {
+      .then(([statsData, pendingData, disputeData]) => {
         setStats(statsData)
         setPending(pendingData)
+        setDisputes(disputeData)
       })
       .catch((err) => setError(err.message))
   }, [token, user, reload])
@@ -39,6 +42,25 @@ function AdminDashboard() {
     setActionError('')
     try {
       await api(`/admin/producers/${id}/approve/`, { method: 'POST', token })
+      setReload((n) => n + 1)
+    } catch (err) {
+      setActionError(err.message)
+    }
+  }
+
+  async function resolve(id, outcome) {
+    const action =
+      outcome === 'release' ? 'release the money to the seller' : 'refund the buyer'
+    if (!window.confirm(`Are you sure you want to ${action}? This cannot be undone.`)) {
+      return
+    }
+    setActionError('')
+    try {
+      await api(`/admin/disputes/${id}/resolve/`, {
+        method: 'POST',
+        token,
+        body: { outcome },
+      })
       setReload((n) => n + 1)
     } catch (err) {
       setActionError(err.message)
@@ -81,9 +103,9 @@ function AdminDashboard() {
         />
       </div>
 
-      <h2>Producers waiting for approval</h2>
-
       {actionError && <p className="form-error">{actionError}</p>}
+
+      <h2>Producers waiting for approval</h2>
       {pending.length === 0 && <p>No producers are waiting.</p>}
 
       {pending.map((p) => (
@@ -100,6 +122,37 @@ function AdminDashboard() {
           <button className="btn" onClick={() => approve(p.id)}>
             Approve
           </button>
+        </div>
+      ))}
+
+      <h2>Disputes</h2>
+      {disputes.length === 0 && <p>No disputes.</p>}
+
+      {disputes.map((d) => (
+        <div key={d.id} className="pending-card">
+          <div>
+            <p className="pending-name">
+              Order #{d.order_id}: {d.listing_name} ({money(d.amount)})
+            </p>
+            <p className="pending-detail">
+              Buyer {d.buyer_name} · Seller {d.producer_name}
+            </p>
+            <p className="pending-detail">"{d.reason}"</p>
+            <p className="pending-detail">
+              {d.status === 'open' ? 'Open' : 'Resolved'}
+            </p>
+          </div>
+
+          {d.status === 'open' && (
+            <div className="dispute-actions">
+              <button className="btn" onClick={() => resolve(d.id, 'release')}>
+                Release to seller
+              </button>
+              <button className="btn" onClick={() => resolve(d.id, 'refund')}>
+                Refund buyer
+              </button>
+            </div>
+          )}
         </div>
       ))}
     </main>

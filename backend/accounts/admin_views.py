@@ -164,3 +164,27 @@ class SellerReportListView(generics.ListAPIView):
     queryset = SellerReport.objects.select_related("reporter", "seller").order_by(
         "reviewed", "-created_at"
     )
+
+
+class AdminDisputeSerializer(serializers.ModelSerializer):
+    order_id = serializers.IntegerField(source="order.id", read_only=True)
+    listing_name = serializers.CharField(source="order.listing.product_name", read_only=True)
+    producer_name = serializers.CharField(source="order.listing.producer.username", read_only=True)
+    buyer_name = serializers.CharField(source="raised_by.username", read_only=True)
+    amount = serializers.CharField(source="order.total_amount", read_only=True)
+
+    class Meta:
+        model = Dispute
+        fields = [
+            "id", "order_id", "listing_name", "producer_name", "buyer_name",
+            "amount", "reason", "status", "created_at",
+        ]
+        read_only_fields = fields
+
+
+class DisputeListView(generics.ListAPIView):
+    serializer_class = AdminDisputeSerializer
+    permission_classes = [IsAdminRole]
+    queryset = Dispute.objects.select_related(
+        "order__listing__producer", "raised_by"
+    ).order_by("status", "-created_at")
