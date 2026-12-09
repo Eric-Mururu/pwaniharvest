@@ -67,6 +67,9 @@ function MyListings() {
             {' '}{Number(item.quantity_kg).toLocaleString()} kg,
             {' '}{item.is_available ? 'Available' : 'Hidden'}
           </p>
+          <Link to={`/my-listings/${item.id}/edit`} className="btn btn-outline">
+            Edit
+          </Link>
           <button className="btn" onClick={() => toggleAvailable(item)}>
             {item.is_available ? 'Mark unavailable' : 'Mark available'}
           </button>

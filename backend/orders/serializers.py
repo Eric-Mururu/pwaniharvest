@@ -7,6 +7,7 @@ from .models import Order
 
 class OrderSerializer(serializers.ModelSerializer):
     listing_name = serializers.CharField(source="listing.product_name", read_only=True)
+    listing_photo = serializers.ImageField(source="listing.photo", read_only=True)
     producer_name = serializers.CharField(source="listing.producer.username", read_only=True)
     buyer_name = serializers.CharField(source="buyer.username", read_only=True)
     pickup_location = serializers.CharField(source="listing.pickup_location", read_only=True)
@@ -14,9 +15,9 @@ class OrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
         fields = [
-            "id", "listing", "listing_name", "producer_name", "buyer", "buyer_name",
-            "pickup_location", "quantity_kg", "unit_price", "total_amount",
-            "status", "created_at","delivered_at",
+            "id", "listing", "listing_name", "listing_photo", "producer_name",
+            "buyer", "buyer_name", "pickup_location", "quantity_kg", "unit_price",
+            "total_amount", "status", "created_at", "delivered_at",
         ]
         read_only_fields = ["buyer", "unit_price", "total_amount", "status", "created_at", "delivered_at"]
 

@@ -144,7 +144,8 @@
 }
 
 .featured {
-  padding: 48px 0 24px;
+  padding: 48px 0;
+  background: var(--bg-soft);
 }
 
 .carousel-wrap {
@@ -210,11 +211,21 @@
 }
 
 @media (min-width: 900px) {
-  .featured {
-    padding: 72px 0 24px;
+    .featured {
+    padding: 72px 0;
   }
 
   .carousel .card {
     flex-basis: calc((100% - 48px) / 4);
   }
+}
+
+.section-title::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin: 12px auto 0;
+  border-radius: 2px;
+  background: var(--green);
 }

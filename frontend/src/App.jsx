@@ -11,6 +11,7 @@ import Pay from './pages/Pay'
 import MyListings from './pages/MyListings'
 import AddListing from './pages/AddListing'
 import AdminDashboard from './pages/AdminDashboard'
+import EditListing from './pages/EditListing'
 
 
 function App() {
@@ -28,6 +29,8 @@ function App() {
         <Route path="/my-listings" element={<MyListings />} />
         <Route path="/my-listings/new" element={<AddListing />} />
         <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/my-listings/:id/edit" element={<EditListing />} />
+        
       </Routes>
       <Footer />
     </>
