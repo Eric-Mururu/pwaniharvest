@@ -1,7 +1,6 @@
 .orders-tabs {
   display: flex;
-  max-width: 720px;
-  margin: 16px 0 0;
+  margin: 0;
   border-bottom: 2px solid var(--border);
 }
 
@@ -27,8 +26,8 @@
 
 .orders-list {
   display: grid;
-  gap: 12px;
-  max-width: 720px;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   margin: 16px 0 48px;
 }
 
@@ -127,16 +126,15 @@
 
 .order-foot {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
   margin-top: 12px;
   padding-top: 10px;
   border-top: 1px solid var(--border);
 }
 
 .order-id {
+  flex: none;
   margin: 0;
   font-size: 13px;
   font-weight: 700;
@@ -145,18 +143,25 @@
 
 .order-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex: 1;
   gap: 8px;
+  min-width: 0;
 }
 
 .order-actions .btn {
   display: inline-flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 8px 18px;
-  font-size: 13px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+  box-shadow: none;
 }
+
 
 .dispute-box {
   margin-top: 12px;

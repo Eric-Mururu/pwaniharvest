@@ -1,0 +1,36 @@
+.page-banner {
+  padding: 28px 0;
+  background: linear-gradient(135deg, var(--cream) 0%, #eaf4d6 100%);
+  border-bottom: 1px solid var(--border);
+}
+
+.page-crumbs {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.page-crumbs a {
+  color: var(--green-dark);
+  font-weight: 700;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.page-banner + main {
+  padding-top: 24px;
+}
+
+@media (min-width: 800px) {
+  .page-banner {
+    padding: 40px 0;
+  }
+
+  .page-title {
+    font-size: 38px;
+  }
+}

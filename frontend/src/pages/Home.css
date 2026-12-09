@@ -229,3 +229,44 @@
   border-radius: 2px;
   background: var(--green);
 }
+
+.hero {
+  background:
+    linear-gradient(180deg, rgba(247, 239, 216, 0.93) 0%, rgba(247, 239, 216, 0.88) 100%),
+    url('/hero.jpg') center / cover no-repeat,
+    var(--cream);
+  padding: 56px 0;
+}
+
+.hero-tag {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-title {
+  font-size: 36px;
+  font-weight: 800;
+}
+
+@media (min-width: 800px) {
+  .hero {
+    background:
+      linear-gradient(90deg, var(--cream) 0%, var(--cream) 38%, rgba(247, 239, 216, 0) 75%),
+      url('/hero.jpg') right center / cover no-repeat,
+      var(--cream);
+    padding: 120px 0;
+  }
+
+  .hero-title {
+    font-size: 60px;
+    max-width: 520px;
+    text-wrap: balance;
+  }
+
+  .hero-text {
+    max-width: 520px;
+  }
+}

@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { api } from '../api'
 import ListingCard from '../components/ListingCard'
 import './Home.css'
+import TrustStrip from '../components/TrustStrip'
+import CategoryTiles from '../components/CategoryTiles'
 
 const SLIDE_SECONDS = 4
 
@@ -81,7 +83,9 @@ function Home() {
           </div>
         </div>
       </section>
-
+      
+      <TrustStrip />
+      <CategoryTiles />
       {featured.length > 0 && (
         <section className="featured">
           <div className="container">
