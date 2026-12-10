@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link, Navigate } from 'react-router-dom'
+import { CircleCheck, ShieldCheck, Smartphone } from 'lucide-react'
 import { api } from '../api'
 import { useAuth } from '../AuthContext'
-import './Login.css'
+import PageBanner from '../components/PageBanner'
+import './Pay.css'
 
 function Pay() {
   const { orderId } = useParams()
@@ -13,6 +15,18 @@ function Pay() {
   const [loading, setLoading] = useState(false)
   const [status, setStatus] = useState('idle')
   const [checking, setChecking] = useState(true)
+  const [order, setOrder] = useState(null)
+
+  useEffect(() => {
+    if (!token) return
+    api('/orders/', { token })
+      .then((data) => {
+        setOrder(data.find((o) => String(o.id) === orderId) || null)
+      })
+      .catch(() => {
+        // the summary is only decoration, the page works without it
+      })
+  }, [orderId, token])
 
   useEffect(() => {
     if (!token) return
@@ -82,74 +96,141 @@ function Pay() {
     return <main className="container"><p>Loading...</p></main>
   }
 
+  let blocked = ''
+  if (order && status === 'idle' && order.status !== 'confirmed') {
+    blocked =
+      order.status === 'pending'
+        ? 'The seller has not accepted this order yet. You can pay as soon as they accept it.'
+        : `This order cannot be paid right now (it is ${order.status}).`
+  }
+
+  const summary = order && (
+    <div className="pay-summary">
+      {order.listing_photo ? (
+        <img className="pay-photo" src={order.listing_photo} alt={order.listing_name} />
+      ) : (
+        <div className="pay-photo pay-photo-empty">No photo</div>
+      )}
+      <div className="pay-summary-info">
+        <p className="pay-order-id">Order #{order.id}</p>
+        <p className="pay-name">{order.listing_name}</p>
+        <p className="pay-meta">
+          {Number(order.quantity_kg)} kg × KES {Number(order.unit_price).toLocaleString()}
+        </p>
+      </div>
+      <p className="pay-total">KES {Number(order.total_amount).toLocaleString()}</p>
+    </div>
+  )
+
   if (status === 'held') {
     return (
-      <main className="container">
-        <div className="login-card login-done">
-          <h1>Payment received</h1>
-          <p>
-            Your money is held safely. It is only released to the seller after
-            you confirm that your produce arrived.
-          </p>
-          <Link to="/orders" className="btn">Back to my orders</Link>
-        </div>
-      </main>
+      <>
+        <PageBanner title="Pay with M-Pesa" crumb="Payment" />
+        <main className="container pay-main">
+          <div className="pay-card pay-center">
+            <span className="pay-icon pay-icon-success">
+              <CircleCheck size={40} />
+            </span>
+            <h2 className="pay-title">Payment received</h2>
+            <p className="pay-text">
+              Your money is held safely. It is only released to the seller after
+              you confirm that your produce arrived.
+            </p>
+            <Link to="/orders" className="btn">Back to my orders</Link>
+          </div>
+        </main>
+      </>
     )
   }
 
   return (
-    <main className="container">
-      <h1>Pay with M-Pesa</h1>
+    <>
+      <PageBanner title="Pay with M-Pesa" crumb="Payment" />
 
-      <form className="login-card" onSubmit={handlePay}>
-        <p>Order #{orderId}</p>
+      <main className="container pay-main">
+        <div className="pay-card">
+          {summary}
 
-        {error && <p className="form-error">{error}</p>}
+          {blocked && (
+            <div className="pay-center">
+              <p className="pay-text">{blocked}</p>
+              <Link to="/orders" className="btn">Back to my orders</Link>
+            </div>
+          )}
 
-        {status === 'idle' && (
-          <>
-            <label htmlFor="phone">M-Pesa phone number</label>
-            <input
-              id="phone"
-              type="tel"
-              placeholder="07XXXXXXXX"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-            />
+          {status === 'idle' && !blocked && (
+            <form onSubmit={handlePay}>
+              <label htmlFor="phone">M-Pesa phone number</label>
+              <input
+                id="phone"
+                type="tel"
+                inputMode="tel"
+                placeholder="07XXXXXXXX"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
 
-            <button type="submit" className="btn" disabled={loading}>
-              {loading ? 'Sending request...' : 'Pay now'}
-            </button>
-          </>
-        )}
+              {error && <p className="form-error pay-error">{error}</p>}
 
-        {status === 'waiting' && (
-          <p className="form-success">{message} Waiting for confirmation...</p>
-        )}
+              <button type="submit" className="btn pay-btn" disabled={loading}>
+                {loading
+                  ? 'Sending request...'
+                  : order
+                    ? `Pay KES ${Number(order.total_amount).toLocaleString()}`
+                    : 'Pay now'}
+              </button>
 
-        {status === 'failed' && (
-          <>
-            <p className="form-error">
-              The payment was not completed. You can try again.
-            </p>
-            <button type="button" className="btn" onClick={() => setStatus('idle')}>
-              Try again
-            </button>
-          </>
-        )}
+              <p className="pay-note">
+                <Smartphone size={18} />
+                You will get an M-Pesa prompt on your phone. Enter your PIN to
+                finish.
+              </p>
+            </form>
+          )}
 
-        {status === 'timeout' && (
-          <p>
-            We have not received a confirmation yet. Check your orders page in
-            a moment.
+          {status === 'waiting' && (
+            <div className="pay-center">
+              <div className="pay-spinner" aria-hidden="true" />
+              <h2 className="pay-title">Check your phone</h2>
+              <p className="pay-text">
+                {message || 'An M-Pesa request was sent to your phone.'} Enter your
+                PIN to approve. This page updates by itself.
+              </p>
+            </div>
+          )}
+
+          {status === 'failed' && (
+            <div className="pay-center">
+              <p className="form-error">
+                The payment was not completed. You can try again.
+              </p>
+              <button type="button" className="btn" onClick={() => setStatus('idle')}>
+                Try again
+              </button>
+            </div>
+          )}
+
+          {status === 'timeout' && (
+            <div className="pay-center">
+              <p className="pay-text">
+                We have not received a confirmation yet. If you cancelled the
+                request or it expired, you can try again.
+              </p>
+              <button type="button" className="btn" onClick={() => setStatus('idle')}>
+                Try again
+              </button>
+            </div>
+          )}
+
+          <p className="pay-note pay-note-safe">
+            <ShieldCheck size={18} />
+            Your money is held safely until you confirm that your produce arrived.
           </p>
-        )}
 
-        <p className="form-switch">
-          <Link to="/orders">← Back to my orders</Link>
-        </p>
-      </form>
-    </main>
+          <Link to="/orders" className="pay-back">← Back to my orders</Link>
+        </div>
+      </main>
+    </>
   )
 }
 
