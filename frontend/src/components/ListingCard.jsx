@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { cloudinaryImage, cloudinarySrcSet } from '../cloudinaryImage'
 import './ListingCard.css'
 
 function ListingCard({ item }) {
@@ -7,7 +8,9 @@ function ListingCard({ item }) {
       {item.photo ? (
         <img
           className="card-photo"
-          src={item.photo}
+          src={cloudinaryImage(item.photo, 600)}
+          srcSet={cloudinarySrcSet(item.photo)}
+          sizes="(max-width: 600px) 100vw, 450px"
           alt={item.product_name}
           width="400"
           height="300"
