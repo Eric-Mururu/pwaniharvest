@@ -28,7 +28,7 @@ function readError(data) {
   return text.replace(/this field/i, FIELD_LABELS[field] || 'This field')
 }
 
-export async function api(path, { method = 'GET', body, token } = {}) {
+export async function api(path, { method = 'GET', body, token, signal } = {}) {
   const isForm = body instanceof FormData
   const headers = {}
   if (!isForm) {
@@ -42,6 +42,7 @@ export async function api(path, { method = 'GET', body, token } = {}) {
     method,
     headers,
     body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
+    signal,
   })
 
   const data = await response.json().catch(() => null)

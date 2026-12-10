@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, MapPin, ShieldCheck, Sprout } from 'lucide-react'
+import { ArrowRight, ShieldCheck, Sprout } from 'lucide-react'
 import { api } from '../api'
 import ListingCard from '../components/ListingCard'
 import './Home.css'
@@ -93,11 +93,27 @@ function Home() {
 
           <div className="home-hero-visual">
             <div className="home-hero-image-frame">
-              <img
-                src="/hero.jpg"
-                alt="Local farmers loading fresh produce for market"
-                className="home-hero-image"
-              />
+              <picture>
+                <source
+                  media="(max-width: 599px)"
+                  srcSet="/hero-480.webp"
+                  type="image/webp"
+                />
+                <source
+                  media="(max-width: 899px)"
+                  srcSet="/hero-800.webp"
+                  type="image/webp"
+                />
+                <img
+                  src="/hero-1200.webp"
+                  alt="Local farmers loading fresh produce for market"
+                  className="home-hero-image"
+                  width="720"
+                  height="420"
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              </picture>
             </div>
             {/* <div className="home-hero-location">
               <span className="home-hero-location-icon">
@@ -114,12 +130,22 @@ function Home() {
       <section className="home-about">
         <div className="container home-about-grid">
         <div className="home-about-art">
-            <img
-              className="home-about-photo"
-              src="/about.jpg"
-              alt="Farmers and fishers of Kilifi"
-              loading="lazy"
-            />
+            <picture>
+              <source
+                media="(max-width: 599px)"
+                srcSet="/about-480.webp"
+                type="image/webp"
+              />
+              <img
+                className="home-about-photo"
+                src="/about-900.webp"
+                alt="Farmers and fishers of Kilifi"
+                loading="lazy"
+                decoding="async"
+                width="640"
+                height="480"
+              />
+            </picture>
             
           </div>
           <div className="home-about-copy">

@@ -108,6 +108,10 @@ function Orders() {
                     className="order-photo"
                     src={order.listing_photo}
                     alt={order.listing_name}
+                    width="96"
+                    height="96"
+                    loading="lazy"
+                    decoding="async"
                   />
                 ) : (
                   <div className="order-photo order-photo-empty">No photo</div>

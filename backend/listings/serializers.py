@@ -1,8 +1,12 @@
 from rest_framework import serializers
+from django.core.files.base import ContentFile
+from PIL import Image
+from io import BytesIO
 
 from .models import Listing
 
 MAX_PHOTO_SIZE = 2 * 1024 * 1024  # 2 MB
+MAX_PHOTO_WIDTH = 1200
 
 
 class ListingSerializer(serializers.ModelSerializer):
@@ -31,4 +35,25 @@ class ListingSerializer(serializers.ModelSerializer):
     def validate_photo(self, value):
         if value and value.size > MAX_PHOTO_SIZE:
             raise serializers.ValidationError("Photo must be smaller than 2 MB.")
+        if not value:
+            return value
+
+        try:
+            with Image.open(value) as image:
+                image.load()
+                if image.width > MAX_PHOTO_WIDTH:
+                    height = round(image.height * MAX_PHOTO_WIDTH / image.width)
+                    image = image.resize(
+                        (MAX_PHOTO_WIDTH, height),
+                        Image.Resampling.LANCZOS,
+                    )
+
+                image = image.convert("RGB")
+                output = BytesIO()
+                image.save(output, "WEBP", quality=82, method=6)
+        except (OSError, ValueError):
+            raise serializers.ValidationError("Upload a valid image.")
+
+        name = f"{value.name.rsplit('.', 1)[0]}.webp"
+        return ContentFile(output.getvalue(), name=name)
         return value

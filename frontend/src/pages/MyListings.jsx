@@ -150,6 +150,10 @@ function MyListings() {
                       className="my-listing-image"
                       src={item.photo}
                       alt={item.product_name}
+                      width="400"
+                      height="300"
+                      loading="lazy"
+                      decoding="async"
                     />
                   ) : (
                     <div className="my-listing-image my-listing-image-empty">

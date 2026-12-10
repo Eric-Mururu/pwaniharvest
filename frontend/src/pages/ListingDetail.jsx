@@ -72,7 +72,14 @@ function ListingDetail() {
         <div className="detail-grid">
           <div className="detail-photo-wrap">
             {item.photo ? (
-              <img className="detail-photo" src={item.photo} alt={item.product_name} />
+              <img
+                className="detail-photo"
+                src={item.photo}
+                alt={item.product_name}
+                width="640"
+                height="480"
+                decoding="async"
+              />
             ) : (
               <div className="detail-photo-empty">No photo</div>
             )}

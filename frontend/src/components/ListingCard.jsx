@@ -5,7 +5,15 @@ function ListingCard({ item }) {
   return (
     <Link to={`/listings/${item.id}`} className="card">
       {item.photo ? (
-        <img className="card-photo" src={item.photo} alt={item.product_name} />
+        <img
+          className="card-photo"
+          src={item.photo}
+          alt={item.product_name}
+          width="400"
+          height="300"
+          loading="lazy"
+          decoding="async"
+        />
       ) : (
         <div className="card-photo card-photo-empty">No photo</div>
       )}

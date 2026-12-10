@@ -32,13 +32,19 @@ function Listings() {
   const [sortOrder, setSortOrder] = useState('newest')
 
   useEffect(() => {
+    const controller = new AbortController()
     setLoading(true)
     setError('')
     const query = category ? `?category=${category}` : ''
-    api(`/listings/${query}`)
+    api(`/listings/${query}`, { signal: controller.signal })
       .then((data) => setListings(data))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
+      .catch((err) => {
+        if (err.name !== 'AbortError') setError(err.message)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+    return () => controller.abort()
   }, [category])
 
   function chooseCategory(value) {

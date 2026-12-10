@@ -107,7 +107,15 @@ function Pay() {
   const summary = order && (
     <div className="pay-summary">
       {order.listing_photo ? (
-        <img className="pay-photo" src={order.listing_photo} alt={order.listing_name} />
+        <img
+          className="pay-photo"
+          src={order.listing_photo}
+          alt={order.listing_name}
+          width="96"
+          height="96"
+          loading="lazy"
+          decoding="async"
+        />
       ) : (
         <div className="pay-photo pay-photo-empty">No photo</div>
       )}
