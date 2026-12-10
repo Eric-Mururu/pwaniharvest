@@ -15,6 +15,12 @@ const CATEGORIES = [
   { value: 'other', label: 'Other', icon: Package },
 ]
 
+const SORTS = [
+  { value: 'newest', label: 'Newest' },
+  { value: 'price-low', label: 'Lowest price' },
+  { value: 'price-high', label: 'Highest price' },
+]
+
 function Listings() {
   const [searchParams, setSearchParams] = useSearchParams()
   const category = searchParams.get('category') || ''
@@ -97,14 +103,22 @@ function Listings() {
               )}
             </label>
 
-            <label className="listings-sort">
-              <span>Sort by</span>
-              <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
-                <option value="newest">Recently added</option>
-                <option value="price-low">Price: low to high</option>
-                <option value="price-high">Price: high to low</option>
-              </select>
-            </label>
+            <div className="listings-sort" role="group" aria-label="Sort produce">
+              <span className="listings-sort-label">Sort by</span>
+              <div className="listings-sort-options">
+                {SORTS.map(({ value, label }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={sortOrder === value ? 'listings-sort-btn active' : 'listings-sort-btn'}
+                    aria-pressed={sortOrder === value}
+                    onClick={() => setSortOrder(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div className="listings-category-wrap">

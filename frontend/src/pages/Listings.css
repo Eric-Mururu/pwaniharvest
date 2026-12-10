@@ -78,21 +78,46 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 13px;
+  gap: 10px;
 }
 
-.listings-sort select {
-  min-height: 44px;
-  padding: 0 30px 0 11px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--ink);
-  font: inherit;
+.listings-sort-label {
+  color: var(--muted);
   font-size: 13px;
+  font-weight: 700;
+}
+
+.listings-sort-options {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+}
+
+.listings-sort-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.listings-sort-btn:hover {
+  background: #fff;
+}
+
+.listings-sort-btn.active {
+  background: var(--green-dark);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
 }
 
 .listings-category-wrap {
@@ -336,12 +361,20 @@
   }
 
   .listings-sort {
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
   }
 
-  .listings-sort select {
+  .listings-sort-options {
+    width: 100%;
+  }
+
+  .listings-sort-btn {
     flex: 1;
-    max-width: 70%;
+    min-height: 44px;
+    padding: 0 6px;
+    font-size: 12px;
   }
 
   .listings-chips {

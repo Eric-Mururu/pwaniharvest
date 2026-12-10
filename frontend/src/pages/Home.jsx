@@ -73,7 +73,7 @@ function Home() {
       <section className="hero home-hero">
         <div className="container home-hero-grid">
           <div className="home-hero-copy">
-            <p className="hero-tag"><Sprout size={16} aria-hidden="true" /> Kilifi's farmers and fishers</p>
+            {/* <p className="hero-tag"><Sprout size={16} aria-hidden="true" /> Kilifi's farmers and fishers</p> */}
             <h1 className="hero-title">Fresh from our coast, <span>straight to you.</span></h1>
             <p className="hero-text">
               Discover fresh produce and seafood from local producers. Buy
@@ -99,12 +99,12 @@ function Home() {
                 className="home-hero-image"
               />
             </div>
-            <div className="home-hero-location">
+            {/* <div className="home-hero-location">
               <span className="home-hero-location-icon">
                 <MapPin size={18} aria-hidden="true" />
               </span>
-              <span><strong>Proudly local</strong><small>From Kilifi County</small></span>
-            </div>
+              
+            </div> */}
           </div>
         </div>
       </section>
@@ -113,13 +113,14 @@ function Home() {
 
       <section className="home-about">
         <div className="container home-about-grid">
-          <div className="home-about-art" aria-hidden="true">
-            <div className="home-about-orbit">
-              <Sprout size={76} strokeWidth={1.4} />
-            </div>
-            <span className="home-about-art-label">Grown and gathered close to home</span>
-            <span className="home-about-art-dot home-about-art-dot-one" />
-            <span className="home-about-art-dot home-about-art-dot-two" />
+        <div className="home-about-art">
+            <img
+              className="home-about-photo"
+              src="/about.jpg"
+              alt="Farmers and fishers of Kilifi"
+              loading="lazy"
+            />
+            
           </div>
           <div className="home-about-copy">
             <p className="home-eyebrow">Good food. Fair trade. Local impact.</p>
