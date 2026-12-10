@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowRight, MapPin, ShieldCheck, Sprout } from 'lucide-react'
 import { api } from '../api'
 import ListingCard from '../components/ListingCard'
 import './Home.css'
@@ -69,66 +70,133 @@ function Home() {
 
   return (
     <main>
-      <section className="hero">
-        <div className="container">
-          <p className="hero-tag">Kilifi's farmers and fishers</p>
-          <h1 className="hero-title">Fresh from Kilifi, straight to you</h1>
-          <p className="hero-text">
-            Buy directly from farmers and fishers. Pay safely with M-Pesa: your
-            money is held until you confirm that your produce arrived.
-          </p>
-          <div className="hero-actions">
-            <Link to="/listings" className="btn">Browse produce</Link>
-            <Link to="/register" className="btn btn-outline">Sell produce</Link>
+      <section className="hero home-hero">
+        <div className="container home-hero-grid">
+          <div className="home-hero-copy">
+            <p className="hero-tag"><Sprout size={16} aria-hidden="true" /> Kilifi's farmers and fishers</p>
+            <h1 className="hero-title">Fresh from our coast, <span>straight to you.</span></h1>
+            <p className="hero-text">
+              Discover fresh produce and seafood from local producers. Buy
+              direct, support your community, and pay securely with M-Pesa.
+            </p>
+            <div className="hero-actions">
+              <Link to="/listings" className="btn">
+                Browse produce <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+              <Link to="/register" className="btn btn-outline">Sell your produce</Link>
+            </div>
+            <div className="home-hero-promise">
+              <ShieldCheck size={17} aria-hidden="true" />
+              <span>Your payment is held safely until your order arrives</span>
+            </div>
+          </div>
+
+          <div className="home-hero-visual">
+            <div className="home-hero-image-frame">
+              <img
+                src="/hero.jpg"
+                alt="Local farmers loading fresh produce for market"
+                className="home-hero-image"
+              />
+            </div>
+            <div className="home-hero-location">
+              <span className="home-hero-location-icon">
+                <MapPin size={18} aria-hidden="true" />
+              </span>
+              <span><strong>Proudly local</strong><small>From Kilifi County</small></span>
+            </div>
           </div>
         </div>
       </section>
       
       <TrustStrip />
-      <CategoryTiles />
-      {featured.length > 0 && (
-        <section className="featured">
-          <div className="container">
-            <h2 className="section-title">Fresh this week</h2>
 
-            <div
-              className="carousel-wrap"
-              onMouseEnter={() => setPaused(true)}
-              onMouseLeave={() => setPaused(false)}
-              onTouchStart={() => setPaused(true)}
-              onTouchEnd={() => setPaused(false)}
-            >
-              <button
-                type="button"
-                className="carousel-btn carousel-prev"
-                aria-label="Previous produce"
-                onClick={() => slide(-1)}
-              >
-                ‹
-              </button>
+      <section className="home-about">
+        <div className="container home-about-grid">
+          <div className="home-about-art" aria-hidden="true">
+            <div className="home-about-orbit">
+              <Sprout size={76} strokeWidth={1.4} />
+            </div>
+            <span className="home-about-art-label">Grown and gathered close to home</span>
+            <span className="home-about-art-dot home-about-art-dot-one" />
+            <span className="home-about-art-dot home-about-art-dot-two" />
+          </div>
+          <div className="home-about-copy">
+            <p className="home-eyebrow">Good food. Fair trade. Local impact.</p>
+            <h2>Bringing Kilifi's producers and buyers closer.</h2>
+            <p>
+              PwaniHarvest is a local marketplace where farmers and fishers can
+              reach buyers directly. Find fresh food from your community, with
+              secure payments and straightforward ordering.
+            </p>
+            <ul className="home-about-points">
+              <li><Sprout size={18} aria-hidden="true" /> Support local farmers and fishers</li>
+              <li><ShieldCheck size={18} aria-hidden="true" /> Shop with secure M-Pesa payments</li>
+            </ul>
+            <Link to="/listings" className="home-text-link">
+              Explore the marketplace <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
 
-              <div className="carousel" ref={trackRef}>
-                {featured.map((item) => (
-                  <ListingCard key={item.id} item={item} />
-                ))}
+      <section className="home-discover" aria-label="Explore local produce">
+        <CategoryTiles />
+
+        {featured.length > 0 && (
+          <section className="featured">
+            <div className="container home-featured-container">
+              <div className="home-section-heading">
+                <div>
+                  <p className="home-eyebrow">Picked nearby</p>
+                  <h2 className="home-section-title">Fresh from local producers</h2>
+                </div>
+                <Link to="/listings" className="home-text-link home-featured-link">
+                  View all produce <ArrowRight size={17} aria-hidden="true" />
+                </Link>
               </div>
 
-              <button
-                type="button"
-                className="carousel-btn carousel-next"
-                aria-label="Next produce"
-                onClick={() => slide(1)}
+              <div
+                className="carousel-wrap"
+                onMouseEnter={() => setPaused(true)}
+                onMouseLeave={() => setPaused(false)}
+                onTouchStart={() => setPaused(true)}
+                onTouchEnd={() => setPaused(false)}
               >
-                ›
-              </button>
-            </div>
+                <button
+                  type="button"
+                  className="carousel-btn carousel-prev"
+                  aria-label="Previous produce"
+                  onClick={() => slide(-1)}
+                >
+                  ‹
+                </button>
 
-            <p className="featured-more">
-              <Link to="/listings" className="btn">View all produce</Link>
-            </p>
-          </div>
-        </section>
-      )}
+                <div className="carousel" ref={trackRef} aria-label="Featured local produce">
+                  {featured.map((item) => (
+                    <ListingCard key={item.id} item={item} />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  className="carousel-btn carousel-next"
+                  aria-label="Next produce"
+                  onClick={() => slide(1)}
+                >
+                  ›
+                </button>
+              </div>
+
+              <p className="featured-more home-featured-more">
+                <Link to="/listings" className="btn">
+                  View all produce <ArrowRight size={17} aria-hidden="true" />
+                </Link>
+              </p>
+            </div>
+          </section>
+        )}
+      </section>
 
       <section className="how">
         <div className="container">
@@ -142,6 +210,19 @@ function Home() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="home-promo">
+        <div className="container home-promo-inner">
+          <div>
+            <p className="home-promo-tag">Taste the difference of local</p>
+            <h2>Make your next market day a little closer to home.</h2>
+            <p>Browse what Kilifi's farmers and fishers have ready today.</p>
+          </div>
+          <Link to="/listings" className="btn home-promo-button">
+            Find fresh produce <ArrowRight size={17} aria-hidden="true" />
+          </Link>
         </div>
       </section>
     </main>

@@ -1,11 +1,23 @@
 import { useState, useEffect } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import { ShieldCheck } from 'lucide-react'
 import { api } from '../api'
 import { useAuth } from '../AuthContext'
+import PageBanner from '../components/PageBanner'
+import './ListingDetail.css'
+
+const CATEGORY_LABELS = {
+  fish: 'Fish and seafood',
+  fruit: 'Fruit',
+  vegetable: 'Vegetables',
+  grain: 'Grains and legumes',
+  other: 'Other',
+}
 
 function ListingDetail() {
   const { id } = useParams()
   const { token, user } = useAuth()
+
   const [item, setItem] = useState(null)
   const [error, setError] = useState('')
   const [quantity, setQuantity] = useState('1')
@@ -23,7 +35,6 @@ function ListingDetail() {
     e.preventDefault()
     setOrderError('')
     setOrdering(true)
-
     try {
       await api('/orders/', {
         method: 'POST',
@@ -38,60 +49,121 @@ function ListingDetail() {
     }
   }
 
-  if (error) return <main className="container"><p>{error}</p></main>
+  if (error) {
+    return (
+      <main className="container detail-main">
+        <p className="form-error">{error}</p>
+        <Link to="/listings" className="back-link">← Back to listings</Link>
+      </main>
+    )
+  }
   if (!item) return <main className="container"><p>Loading...</p></main>
 
+  const isBuyer = user?.role === 'buyer'
   const estimate = Number(quantity || 0) * Number(item.price_per_kg)
 
   return (
-    <main className="container">
-      <Link to="/listings">← Back to listings</Link>
-      <h1>{item.product_name}</h1>
+    <>
+      <PageBanner title="Product details" crumb={item.product_name} />
 
-      {item.photo && (
-        <img src={item.photo} alt={item.product_name} className="detail-photo" />
-      )}
+      <main className="container detail-main">
+        <Link to="/listings" className="back-link">← Back to listings</Link>
 
-      <p>KES {Number(item.price_per_kg).toLocaleString()} per kg</p>
-      <p>{Number(item.quantity_kg).toLocaleString()} kg available</p>
-      <p>{item.description}</p>
-      <p>Pickup: {item.pickup_location}, {item.sub_county}</p>
-      <p>Sold by {item.producer_name}</p>
+        <div className="detail-grid">
+          <div className="detail-photo-wrap">
+            {item.photo ? (
+              <img className="detail-photo" src={item.photo} alt={item.product_name} />
+            ) : (
+              <div className="detail-photo-empty">No photo</div>
+            )}
+          </div>
 
-      {!token && (
-        <p><Link to="/login">Log in</Link> as a buyer to place an order.</p>
-      )}
+          <div className="detail-info">
+            <p className="detail-category">
+              {CATEGORY_LABELS[item.category] || item.category}
+            </p>
+            <h2 className="detail-name">{item.product_name}</h2>
+            <p className="detail-price">
+              KES {Number(item.price_per_kg).toLocaleString()} <span>per kg</span>
+            </p>
+            <p className="detail-stock">
+              {Number(item.quantity_kg).toLocaleString()} kg available
+            </p>
 
-      {token && user?.role !== 'buyer' && (
-        <p>Only buyers can place orders.</p>
-      )}
+            <ul className="detail-facts">
+              <li><strong>Sold by</strong> {item.producer_name}</li>
+              <li><strong>Area</strong> {item.sub_county}</li>
+              <li><strong>Pickup</strong> {item.pickup_location}</li>
+            </ul>
 
-      {user?.role === 'buyer' && ordered && (
-        <p>Order placed! The producer will review it and accept it.</p>
-      )}
+            <div className="order-box">
+              {!item.is_available && <p>This produce is currently unavailable.</p>}
 
-      {user?.role === 'buyer' && !ordered && (
-        <form onSubmit={handleOrder}>
-          {orderError && <p className="form-error">{orderError}</p>}
+              {item.is_available && !token && (
+                <>
+                  <p>Log in as a buyer to place an order.</p>
+                  <Link to="/login" className="btn">Login</Link>
+                </>
+              )}
 
-          <label htmlFor="quantity">Quantity (kg)</label>
-          <input
-            id="quantity"
-            type="number"
-            min="0.01"
-            step="0.01"
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
-          />
+              {item.is_available && token && !isBuyer && (
+                <p>Only buyers can place orders.</p>
+              )}
 
-          <p>Estimated total: KES {estimate.toLocaleString()}</p>
+              {item.is_available && isBuyer && ordered && (
+                <>
+                  <p className="form-success">
+                    Order placed. The seller will accept it, and then you can pay
+                    with M-Pesa.
+                  </p>
+                  <Link to="/orders" className="btn">View my orders</Link>
+                </>
+              )}
 
-          <button type="submit" className="btn" disabled={ordering}>
-            {ordering ? 'Placing order...' : 'Place order'}
-          </button>
-        </form>
-      )}
-    </main>
+              {item.is_available && isBuyer && !ordered && (
+                <form onSubmit={handleOrder}>
+                  <label htmlFor="quantity">Quantity (kg)</label>
+                  <input
+                    id="quantity"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={quantity}
+                    onChange={(e) => setQuantity(e.target.value)}
+                  />
+
+                  <div className="order-total">
+                    <span>Total</span>
+                    <span>KES {estimate.toLocaleString()}</span>
+                  </div>
+
+                  {orderError && <p className="form-error">{orderError}</p>}
+
+                  <button type="submit" className="btn" disabled={ordering}>
+                    {ordering ? 'Placing order...' : 'Place order'}
+                  </button>
+
+                  <p className="order-note">
+                    <ShieldCheck size={18} />
+                    Your M-Pesa payment is held safely until you confirm that your
+                    produce arrived.
+                  </p>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+
+          {item.description && (
+          <section className="detail-desc">
+            <div className="detail-desc-head">
+              <span className="detail-desc-tab">Description</span>
+            </div>
+            <p className="detail-desc-body">{item.description}</p>
+          </section>
+        )}
+      </main>
+    </>
   )
 }
 
