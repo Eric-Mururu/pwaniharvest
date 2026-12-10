@@ -31,7 +31,7 @@ function Header() {
 
       <div className="container header-main">
         <Link to="/" className="logo" onClick={closeMenu}>
-          PwaniHarvest
+          Pwani<span>Harvest</span>
         </Link>
 
         {user ? (

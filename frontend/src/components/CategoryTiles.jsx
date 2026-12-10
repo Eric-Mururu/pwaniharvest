@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Fish, Apple, Carrot, Wheat } from 'lucide-react'
 import './CategoryTiles.css'
+import './SectionSteps.css'
 
 const TILES = [
   { value: 'fish', label: 'Fish and seafood', icon: Fish, tone: 'blue' },

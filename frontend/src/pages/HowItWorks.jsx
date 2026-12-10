@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ShieldCheck } from 'lucide-react'
 import PageBanner from '../components/PageBanner'
+import '../components/SectionSteps.css'
 import './HowItWorks.css'
 
 const BUYER_STEPS = [
