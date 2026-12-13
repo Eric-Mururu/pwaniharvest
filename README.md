@@ -4,6 +4,12 @@ A direct marketplace connecting farmers and fishers in Kilifi County with buyers
 
 ![PwaniHarvest home page](docs/01-home-top.jpg)
 
+## Live Demo
+
+**Try it here:** [pwaniharvest-web.onrender.com](https://pwaniharvest-web.onrender.com/)
+
+Payments use the Safaricom Daraja sandbox, so no real money moves. If the app has been idle, the first load may take up to a minute while the server wakes up.
+
 ## The Problem
 
 Farmers and fishers in Kilifi often sell through middlemen and cannot reach buyers directly, and buyers have no safe way to pay a seller they don't know.
