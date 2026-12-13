@@ -2,6 +2,8 @@
 
 A direct marketplace connecting farmers and fishers in Kilifi County with buyers, with M-Pesa payments held until the buyer confirms delivery.
 
+![PwaniHarvest home page](docs/01-home-top.jpg)
+
 ## The Problem
 
 Farmers and fishers in Kilifi often sell through middlemen and cannot reach buyers directly, and buyers have no safe way to pay a seller they don't know.
@@ -26,6 +28,20 @@ PwaniHarvest lets approved producers list their produce and lets buyers order di
 - Orders that move through Pending, Confirmed, Delivered and Fulfilled
 - M-Pesa STK Push payment with callback handling
 - Held payment: money is held until the buyer confirms "I received my order"
+
+## Screenshots
+
+### Browse produce
+![Produce listings](docs/03-listings.jpg)
+
+### Pay with M-Pesa
+![M-Pesa payment page](docs/07-pay-page.jpg)
+
+### Payment held until delivery
+![Payment received and held](docs/09-payment-received.jpg)
+
+### Admin dashboard
+![Admin dashboard](docs/13-admindashboard.jpg)
 
 ## Backend Setup
 
